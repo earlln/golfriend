@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -22,6 +23,7 @@ import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -47,6 +49,7 @@ import com.earlln.golfriend.data.CourseWithHoles
 import com.earlln.golfriend.data.HoleEntity
 import com.earlln.golfriend.data.PinType
 import com.earlln.golfriend.viewmodel.CourseEditViewModel
+import com.earlln.golfriend.viewmodel.ImportState
 
 @Composable
 fun CourseEditScreen(
@@ -55,6 +58,7 @@ fun CourseEditScreen(
     modifier: Modifier = Modifier
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val importState by viewModel.importState.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
     var hasPermission by remember {
@@ -120,6 +124,11 @@ fun CourseEditScreen(
                     )
                 }
             }
+
+            ImportSection(
+                importState = importState,
+                onImportClick = viewModel::importNearbyFromOpenStreetMap
+            )
         }
 
         Row(
@@ -283,6 +292,53 @@ private fun HoleEditRow(
                 enabled = hasLocation,
                 onClick = { onRecordPin(PinType.FRONT) },
                 modifier = Modifier.weight(1f)
+            )
+        }
+    }
+}
+
+@Composable
+private fun ImportSection(
+    importState: ImportState,
+    onImportClick: () -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(16.dp))
+            .padding(16.dp)
+    ) {
+        Text(
+            text = stringResource(R.string.import_section_title),
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onSurface
+        )
+        Text(
+            text = stringResource(R.string.osm_attribution),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(top = 4.dp, bottom = 12.dp)
+        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Button(onClick = onImportClick, enabled = !importState.isLoading) {
+                Text(stringResource(R.string.import_nearby_button))
+            }
+            if (importState.isLoading) {
+                CircularProgressIndicator(
+                    modifier = Modifier
+                        .padding(start = 16.dp)
+                        .size(28.dp),
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
+        }
+        importState.message?.let { message ->
+            Text(
+                text = message,
+                style = MaterialTheme.typography.bodyLarge,
+                color = if (importState.isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 10.dp)
             )
         }
     }

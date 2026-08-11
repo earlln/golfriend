@@ -1,8 +1,16 @@
 package com.earlln.golfriend.data
 
+import com.earlln.golfriend.util.LatLng
 import kotlinx.coroutines.flow.Flow
 
 enum class PinType { FRONT, CENTER, BACK }
+
+data class ImportedHole(
+    val number: Int,
+    val front: LatLng?,
+    val center: LatLng?,
+    val back: LatLng?
+)
 
 class CourseRepository(private val dao: CourseDao) {
 
@@ -36,5 +44,23 @@ class CourseRepository(private val dao: CourseDao) {
             PinType.BACK -> hole.copy(backLat = lat, backLng = lng)
         }
         dao.updateHole(updated)
+    }
+
+    /** Creates or updates a course by name, filling in each hole's recorded pins from [holes]. */
+    suspend fun importCourse(name: String, holes: List<ImportedHole>): Long {
+        val courseId = dao.findCourseIdByName(name) ?: dao.insertCourse(CourseEntity(name = name))
+        holes.forEach { imported ->
+            val existing = dao.getHoleByCourseAndNumber(courseId, imported.number)
+            val merged = (existing ?: HoleEntity(courseId = courseId, holeNumber = imported.number)).copy(
+                frontLat = imported.front?.lat ?: existing?.frontLat,
+                frontLng = imported.front?.lng ?: existing?.frontLng,
+                centerLat = imported.center?.lat ?: existing?.centerLat,
+                centerLng = imported.center?.lng ?: existing?.centerLng,
+                backLat = imported.back?.lat ?: existing?.backLat,
+                backLng = imported.back?.lng ?: existing?.backLng
+            )
+            if (existing != null) dao.updateHole(merged) else dao.insertHole(merged)
+        }
+        return courseId
     }
 }

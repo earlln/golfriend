@@ -38,4 +38,10 @@ interface CourseDao {
 
     @Query("SELECT MAX(holeNumber) FROM holes WHERE courseId = :courseId")
     suspend fun getMaxHoleNumber(courseId: Long): Int?
+
+    @Query("SELECT id FROM courses WHERE name = :name LIMIT 1")
+    suspend fun findCourseIdByName(name: String): Long?
+
+    @Query("SELECT * FROM holes WHERE courseId = :courseId AND holeNumber = :holeNumber LIMIT 1")
+    suspend fun getHoleByCourseAndNumber(courseId: Long, holeNumber: Int): HoleEntity?
 }

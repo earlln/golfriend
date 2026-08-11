@@ -32,4 +32,8 @@
     <string name="back_to_round">라운드 화면으로</string>
     <string name="select_hole">홀 선택</string>
     <string name="courses_empty_hint">등록된 골프장이 없습니다. 먼저 골프장과 홀을 추가해 주세요.</string>
+
+    <string name="import_section_title">OpenStreetMap에서 가져오기</string>
+    <string name="import_nearby_button">주변 골프장 가져오기</string>
+    <string name="osm_attribution">데이터 출처: OpenStreetMap 기여자 (ODbL) · 그린 모양 기준 추정치이며 당일 실제 핀 위치와 다를 수 있습니다</string>
 </resources>
