@@ -58,9 +58,12 @@ class CourseEditViewModel(
         }
     }
 
-    fun addCourse(name: String) {
+    fun addCourse(name: String, onCreated: (Long) -> Unit = {}) {
         if (name.isBlank()) return
-        viewModelScope.launch { repository.addCourse(name.trim()) }
+        viewModelScope.launch {
+            val courseId = repository.addCourse(name.trim())
+            onCreated(courseId)
+        }
     }
 
     fun deleteCourse(course: CourseWithHoles) {

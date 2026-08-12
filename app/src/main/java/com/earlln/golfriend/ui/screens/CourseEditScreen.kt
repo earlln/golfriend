@@ -146,7 +146,9 @@ fun CourseEditScreen(
             )
             Button(
                 onClick = {
-                    viewModel.addCourse(newCourseName)
+                    viewModel.addCourse(newCourseName) { newCourseId ->
+                        expandedCourseId = newCourseId
+                    }
                     newCourseName = ""
                 },
                 modifier = Modifier.padding(start = 12.dp)
@@ -155,7 +157,10 @@ fun CourseEditScreen(
             }
         }
 
-        LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        LazyColumn(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
             items(uiState.courses, key = { it.course.id }) { courseWithHoles ->
                 CourseEditCard(
                     courseWithHoles = courseWithHoles,
