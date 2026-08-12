@@ -7,11 +7,13 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
@@ -36,7 +38,9 @@ import com.earlln.golfriend.R
 import com.earlln.golfriend.data.CourseWithHoles
 import com.earlln.golfriend.ui.components.GreenProfileGraphic
 import com.earlln.golfriend.ui.components.HoleSelector
+import com.earlln.golfriend.ui.components.HoleSelectorRow
 import com.earlln.golfriend.ui.components.PinDistanceCard
+import com.earlln.golfriend.ui.components.PinDistanceRow
 import com.earlln.golfriend.viewmodel.PinDistances
 import com.earlln.golfriend.viewmodel.RoundViewModel
 
@@ -93,6 +97,38 @@ fun RoundScreen(
 
 @Composable
 private fun RoundContent(
+    selectedCourse: CourseWithHoles?,
+    selectedHoleId: Long?,
+    distances: PinDistances?,
+    isLocationReady: Boolean,
+    onHoleSelected: (Long) -> Unit,
+    onManageCourses: () -> Unit
+) {
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        if (maxWidth > maxHeight) {
+            LandscapeRoundContent(
+                selectedCourse = selectedCourse,
+                selectedHoleId = selectedHoleId,
+                distances = distances,
+                isLocationReady = isLocationReady,
+                onHoleSelected = onHoleSelected,
+                onManageCourses = onManageCourses
+            )
+        } else {
+            PortraitRoundContent(
+                selectedCourse = selectedCourse,
+                selectedHoleId = selectedHoleId,
+                distances = distances,
+                isLocationReady = isLocationReady,
+                onHoleSelected = onHoleSelected,
+                onManageCourses = onManageCourses
+            )
+        }
+    }
+}
+
+@Composable
+private fun LandscapeRoundContent(
     selectedCourse: CourseWithHoles?,
     selectedHoleId: Long?,
     distances: PinDistances?,
@@ -194,6 +230,102 @@ private fun RoundContent(
                     modifier = Modifier.weight(1f)
                 )
             }
+        }
+    }
+}
+
+@Composable
+private fun PortraitRoundContent(
+    selectedCourse: CourseWithHoles?,
+    selectedHoleId: Long?,
+    distances: PinDistances?,
+    isLocationReady: Boolean,
+    onHoleSelected: (Long) -> Unit,
+    onManageCourses: () -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(16.dp)
+    ) {
+        Text(
+            text = stringResource(R.string.nearest_course_label),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Text(
+            text = selectedCourse?.course?.name ?: stringResource(R.string.no_course_found),
+            style = MaterialTheme.typography.headlineMedium,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onBackground,
+            modifier = Modifier.padding(top = 4.dp, bottom = 12.dp)
+        )
+
+        HoleSelectorRow(
+            holes = selectedCourse?.sortedHoles.orEmpty(),
+            selectedHoleId = selectedHoleId,
+            onHoleSelected = onHoleSelected,
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        GreenProfileGraphic(
+            hasFront = distances?.frontMeters != null,
+            hasCenter = distances?.centerMeters != null,
+            hasBack = distances?.backMeters != null,
+            backColor = MaterialTheme.colorScheme.error,
+            centerColor = MaterialTheme.colorScheme.primary,
+            frontColor = MaterialTheme.colorScheme.secondary,
+            playerColor = MaterialTheme.colorScheme.onBackground,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(140.dp)
+                .padding(top = 16.dp)
+                .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(24.dp))
+        )
+
+        if (!isLocationReady) {
+            Text(
+                text = stringResource(R.string.searching_location),
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 12.dp)
+            )
+        }
+
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f)
+                .padding(top = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            PinDistanceRow(
+                label = stringResource(R.string.pin_back),
+                meters = distances?.backMeters,
+                accentColor = MaterialTheme.colorScheme.error,
+                modifier = Modifier.weight(1f)
+            )
+            PinDistanceRow(
+                label = stringResource(R.string.pin_center),
+                meters = distances?.centerMeters,
+                accentColor = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.weight(1f)
+            )
+            PinDistanceRow(
+                label = stringResource(R.string.pin_front),
+                meters = distances?.frontMeters,
+                accentColor = MaterialTheme.colorScheme.secondary,
+                modifier = Modifier.weight(1f)
+            )
+        }
+
+        OutlinedButton(
+            onClick = onManageCourses,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 16.dp)
+        ) {
+            Text(stringResource(R.string.manage_courses))
         }
     }
 }
