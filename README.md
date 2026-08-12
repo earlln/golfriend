@@ -31,6 +31,20 @@
 - **골프장 관리 화면**: 골프장/홀을 추가하고, OSM에서 가져오거나 각 핀 위치에
   직접 서서 좌표를 기록합니다.
 
+## 태블릿에 설치하기 (다운로드)
+
+`main` 또는 `claude/**` 브랜치에 push될 때마다 GitHub Actions가 디버그 APK를
+빌드해서 **[Releases 탭의 `debug-latest` 릴리스](../../releases/tag/debug-latest)**
+에 올려둡니다.
+
+1. 태블릿 브라우저에서 이 저장소의 Releases 페이지를 엽니다.
+2. `debug-latest` 릴리스의 `app-debug.apk` 파일을 눌러 다운로드합니다.
+3. 처음 설치할 때 "출처를 알 수 없는 앱" 설치를 허용하라는 안내가 뜨면 허용합니다.
+4. 다운로드한 apk를 열어 설치합니다.
+
+정식 서명된 배포용 빌드가 아니라 테스트용 디버그 빌드입니다. Actions 탭에서
+빌드 로그와 상태를 확인할 수 있습니다(`.github/workflows/build-debug-apk.yml`).
+
 ## 프로젝트 구조
 
 ```

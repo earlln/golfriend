@@ -1,0 +1,56 @@
+name: Build debug APK
+
+on:
+  push:
+    branches:
+      - main
+      - 'claude/**'
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Make gradlew executable
+        run: chmod +x gradlew
+
+      - name: Build debug APK
+        run: ./gradlew assembleDebug --stacktrace
+
+      - name: Upload APK as build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: golfriend-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 30
+
+      - name: Publish rolling debug release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: debug-latest
+          name: GolFriend debug build (${{ github.ref_name }} @ ${{ github.sha }})
+          body: |
+            자동 빌드된 디버그 APK입니다. 태블릿에서 이 페이지를 열고 아래 `app-debug.apk`
+            파일을 눌러 다운로드한 뒤 설치하세요. ("출처를 알 수 없는 앱" 설치 허용 필요)
+
+            - 브랜치: `${{ github.ref_name }}`
+            - 커밋: ${{ github.sha }}
+            - 정식 배포용 서명이 아닌 디버그 빌드입니다.
+          prerelease: true
+          files: app/build/outputs/apk/debug/app-debug.apk
