@@ -36,4 +36,46 @@
     <string name="import_section_title">OpenStreetMap에서 가져오기</string>
     <string name="import_nearby_button">주변 골프장 가져오기</string>
     <string name="osm_attribution">데이터 출처: OpenStreetMap 기여자 (ODbL) · 그린 모양 기준 추정치이며 당일 실제 핀 위치와 다를 수 있습니다</string>
+    <string name="reference_label">거리 기준</string>
+    <string name="reference_me">내 위치</string>
+    <string name="reference_ball">공 위치</string>
+    <string name="reference_me_note">내 위치에서 핀까지</string>
+    <string name="reference_ball_note">공 위치에서 핀까지</string>
+    <string name="ball_from_me_format">내 위치 → 공 %1$dm</string>
+    <string name="ball_source_camera">카메라 조준으로 지정한 추정 위치</string>
+    <string name="ball_source_map">도식에서 직접 지정한 위치</string>
+    <string name="ball_not_set">공 위치가 아직 없습니다. 조준하거나 도식을 탭하세요.</string>
+    <string name="aim_ball_button">카메라로 공 조준</string>
+    <string name="clear_ball">공 지우기</string>
+    <string name="map_pick_hint">도식을 탭하면 그 지점이 공 위치가 됩니다</string>
+
+    <string name="course_label">골프장</string>
+    <string name="course_auto">자동 (가장 가까운 골프장)</string>
+    <string name="settings_button">설정 · 테스트</string>
+    <string name="close">닫기</string>
+
+    <string name="test_mode_title">테스트 모드</string>
+    <string name="test_mode_description">현재 위치가 골프장에서 멀어도, 선택한 홀 기준으로 가상 내 위치를 만들어 기능을 확인합니다.</string>
+    <string name="test_mode_toggle">가상 내 위치 사용</string>
+    <string name="test_distance_format">앞핀에서 %1$dm 뒤(티 방향)</string>
+    <string name="test_mode_badge">테스트 모드 · 가상 위치</string>
+    <string name="test_mode_enter">위치 권한 없이 테스트 모드로 보기</string>
+    <string name="device_height_format">기기 높이 %1$.2fm</string>
+    <string name="device_height_hint">태블릿을 든 높이를 실제와 맞춰야 조준 거리가 맞습니다.</string>
+
+    <string name="aim_title">공 조준</string>
+    <string name="aim_instruction">공이 조준선 한가운데 오도록 겨냥한 뒤 아래 버튼을 누르세요.</string>
+    <string name="aim_confirm">이 지점을 공으로 지정</string>
+    <string name="aim_estimated_label">공까지 추정 거리</string>
+    <string name="aim_range_format">%1$d~%2$dm 사이</string>
+    <string name="aim_range_open_format">%1$dm 이상</string>
+    <string name="aim_too_flat">조준이 너무 수평입니다. 각도로 잴 수 있는 건 약 %1$dm 이내라, 더 먼 공은 홀 도식에서 직접 찍어 주세요.</string>
+    <string name="aim_no_position">내 위치를 먼저 잡아야 공 좌표를 계산할 수 있습니다. (테스트 모드를 켜도 됩니다)</string>
+    <string name="aim_no_sensor">이 기기에는 방향 센서가 없어 카메라 조준을 쓸 수 없습니다. 홀 도식에서 직접 찍어 주세요.</string>
+    <string name="aim_compass_warning">나침반 정확도가 낮습니다. 8자를 그리듯 몇 번 돌려서 보정해 주세요.</string>
+    <string name="aim_readout_format">방위 %1$d° · 내림각 %2$.1f°</string>
+    <string name="aim_accuracy_note">기울기 각도로 재는 방식이라 가까울수록 정확하고 멀수록 오차가 커집니다.</string>
+    <string name="camera_permission_rationale">공을 보면서 조준하려면 카메라 권한이 필요합니다. 권한 없이도 각도 측정은 됩니다.</string>
+    <string name="camera_permission_grant">카메라 권한 허용</string>
+    <string name="camera_skip">화면 없이 조준하기</string>
 </resources>
