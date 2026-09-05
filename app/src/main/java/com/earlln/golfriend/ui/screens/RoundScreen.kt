@@ -41,6 +41,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.earlln.golfriend.BuildConfig
 import com.earlln.golfriend.R
 import com.earlln.golfriend.data.CourseWithHoles
 import com.earlln.golfriend.ui.components.GreenProfileGraphic
@@ -110,18 +111,26 @@ fun RoundScreen(
         onManageCourses = onManageCourses
     )
 
-    Box(
+    Column(
         modifier = modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
     ) {
-        when {
-            !hasPermission && !uiState.testModeEnabled -> PermissionRequestContent(
-                onRequestClick = { permissionLauncher.launch(Manifest.permission.ACCESS_FINE_LOCATION) },
-                onUseTestMode = { viewModel.setTestModeEnabled(true) }
-            )
-            !uiState.hasAnyCourses -> EmptyCoursesContent(onManageCourses = onManageCourses)
-            else -> RoundContent(uiState = uiState, actions = actions)
+        AppTitleBar()
+
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f)
+        ) {
+            when {
+                !hasPermission && !uiState.testModeEnabled -> PermissionRequestContent(
+                    onRequestClick = { permissionLauncher.launch(Manifest.permission.ACCESS_FINE_LOCATION) },
+                    onUseTestMode = { viewModel.setTestModeEnabled(true) }
+                )
+                !uiState.hasAnyCourses -> EmptyCoursesContent(onManageCourses = onManageCourses)
+                else -> RoundContent(uiState = uiState, actions = actions)
+            }
         }
     }
 
@@ -134,6 +143,17 @@ fun RoundScreen(
             onDismiss = { showSettings = false }
         )
     }
+}
+
+/** App name and version, kept small so it never competes with the distance numbers. */
+@Composable
+private fun AppTitleBar(modifier: Modifier = Modifier) {
+    Text(
+        text = stringResource(R.string.app_title_format, BuildConfig.VERSION_NAME),
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = modifier.padding(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 2.dp)
+    )
 }
 
 @Composable
