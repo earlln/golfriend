@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">골프렌드</string>
-    <string name="app_title_format">golfriend v%1$s by earlln.com</string>
+    <string name="app_title_format">Golfriend v%1$s by earlln.com</string>
 
     <string name="nearest_course_label">가장 가까운 골프장</string>
     <string name="no_course_found">주변에 등록된 골프장이 없습니다</string>
