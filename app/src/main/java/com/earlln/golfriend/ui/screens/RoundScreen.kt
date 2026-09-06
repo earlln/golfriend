@@ -143,6 +143,7 @@ fun RoundScreen(
                 !uiState.hasAnyCourses -> NoCourseDataContent(
                     uiState = uiState,
                     onRetryImport = actions.onRetryImport,
+                    onOpenSettings = actions.onOpenSettings,
                     onManageCourses = onManageCourses
                 )
                 else -> RoundContent(uiState = uiState, actions = actions)
@@ -802,6 +803,7 @@ private fun PermissionRequestContent(
 private fun NoCourseDataContent(
     uiState: RoundUiState,
     onRetryImport: () -> Unit,
+    onOpenSettings: () -> Unit,
     onManageCourses: () -> Unit
 ) {
     val importMessage = uiState.importState.message
@@ -833,11 +835,18 @@ private fun NoCourseDataContent(
                 style = MaterialTheme.typography.titleLarge
             )
         }
-        OutlinedButton(
-            onClick = onManageCourses,
-            modifier = Modifier.padding(top = 12.dp)
+        Row(
+            modifier = Modifier.padding(top = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Text(stringResource(R.string.manage_courses))
+            OutlinedButton(onClick = onManageCourses) {
+                Text(stringResource(R.string.manage_courses))
+            }
+            // Reachable here too: with nothing imported, this is the only screen
+            // shown, and test mode has to be switchable from it.
+            OutlinedButton(onClick = onOpenSettings) {
+                Text(stringResource(R.string.settings_button))
+            }
         }
     }
 }

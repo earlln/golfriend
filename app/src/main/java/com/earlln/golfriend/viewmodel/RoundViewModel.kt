@@ -161,7 +161,7 @@ class RoundViewModel(
 
             if (holes.isEmpty()) {
                 importState.value = CourseImportState(
-                    message = "주변에서 OpenStreetMap 골프장 데이터를 찾지 못했습니다",
+                    message = "주변에서 골프장을 찾지 못했습니다. 골프장 관리에서 이름으로 가져올 수 있습니다",
                     isError = true
                 )
                 return
