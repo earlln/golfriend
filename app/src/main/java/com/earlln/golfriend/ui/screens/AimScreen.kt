@@ -47,6 +47,7 @@ import com.earlln.golfriend.aim.BallRangeEstimator
 import com.earlln.golfriend.aim.DeviceOrientation
 import com.earlln.golfriend.aim.DeviceOrientationTracker
 import com.earlln.golfriend.ui.components.CameraPreview
+import com.earlln.golfriend.ui.theme.overlaySurface
 import com.earlln.golfriend.util.GeoMath
 import com.earlln.golfriend.viewmodel.RoundViewModel
 import kotlin.math.roundToInt
@@ -187,7 +188,7 @@ private fun CameraPermissionOverlay(
     Column(
         modifier = modifier
             .padding(24.dp)
-            .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(20.dp))
+            .overlaySurface(RoundedCornerShape(20.dp))
             .padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -221,7 +222,7 @@ private fun AimPanel(
 ) {
     Column(
         modifier = modifier
-            .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.94f), RoundedCornerShape(20.dp))
+            .overlaySurface(RoundedCornerShape(20.dp))
             .padding(16.dp)
             .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(8.dp)

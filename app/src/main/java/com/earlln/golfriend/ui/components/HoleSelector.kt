@@ -19,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.earlln.golfriend.data.HoleEntity
+import com.earlln.golfriend.ui.theme.glassSurface
 
 /** Horizontal scrolling row of hole numbers — the test-mode way to jump to a hole. */
 @Composable
@@ -52,11 +53,15 @@ private fun HoleChip(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val shape = RoundedCornerShape(14.dp)
     Box(
         modifier = modifier
-            .background(
-                if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface,
-                RoundedCornerShape(14.dp)
+            .then(
+                if (selected) {
+                    Modifier.background(MaterialTheme.colorScheme.primary, shape)
+                } else {
+                    Modifier.glassSurface(shape)
+                }
             )
             .clickable(onClick = onClick)
             .padding(vertical = 16.dp),

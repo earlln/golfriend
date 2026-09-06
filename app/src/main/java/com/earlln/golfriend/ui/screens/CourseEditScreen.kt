@@ -4,7 +4,6 @@ import android.Manifest
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -43,6 +42,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.earlln.golfriend.R
 import com.earlln.golfriend.data.CourseWithHoles
 import com.earlln.golfriend.network.OsmCourseHit
+import com.earlln.golfriend.ui.theme.appBackground
+import com.earlln.golfriend.ui.theme.glassSurface
 import com.earlln.golfriend.viewmodel.CourseEditViewModel
 import com.earlln.golfriend.viewmodel.ImportState
 import kotlin.math.roundToInt
@@ -80,7 +81,7 @@ fun CourseEditScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
+            .appBackground()
             .padding(20.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -190,7 +191,7 @@ private fun CourseSearchSection(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = 8.dp)
-                    .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(12.dp))
+                    .glassSurface(RoundedCornerShape(12.dp))
                     .clickable { onImportHit(hit) }
                     .padding(horizontal = 16.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically
@@ -271,7 +272,7 @@ private fun CourseCard(course: CourseWithHoles, onDelete: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(16.dp))
+            .glassSurface(RoundedCornerShape(16.dp))
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {

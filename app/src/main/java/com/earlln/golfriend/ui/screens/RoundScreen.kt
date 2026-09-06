@@ -51,6 +51,8 @@ import com.earlln.golfriend.ui.components.HoleMapView
 import com.earlln.golfriend.ui.components.HoleSelectorRow
 import com.earlln.golfriend.ui.components.PinDistanceCard
 import com.earlln.golfriend.ui.components.PinDistanceRow
+import com.earlln.golfriend.ui.theme.appBackground
+import com.earlln.golfriend.ui.theme.glassSurface
 import com.earlln.golfriend.util.LatLng
 import com.earlln.golfriend.util.NearbyHole
 import com.earlln.golfriend.viewmodel.BallSource
@@ -126,7 +128,7 @@ fun RoundScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
+            .appBackground()
     ) {
         AppTitleBar()
 
@@ -507,11 +509,15 @@ private fun NearbyHoleChips(
     ) {
         items(nearbyHoles, key = { it.hole.id }) { candidate ->
             val selected = candidate.hole.id == selectedHoleId
+            val shape = RoundedCornerShape(12.dp)
             Column(
                 modifier = Modifier
-                    .background(
-                        if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface,
-                        RoundedCornerShape(12.dp)
+                    .then(
+                        if (selected) {
+                            Modifier.background(MaterialTheme.colorScheme.primary, shape)
+                        } else {
+                            Modifier.glassSurface(shape)
+                        }
                     )
                     .clickable { onHoleSelected(candidate.hole.id) }
                     .padding(horizontal = 12.dp, vertical = 6.dp),
@@ -622,14 +628,16 @@ private fun ReferenceChip(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val background = when {
-        selected -> MaterialTheme.colorScheme.primary
-        enabled -> MaterialTheme.colorScheme.surface
-        else -> MaterialTheme.colorScheme.surfaceVariant
-    }
+    val shape = RoundedCornerShape(14.dp)
     Box(
         modifier = modifier
-            .background(background, RoundedCornerShape(14.dp))
+            .then(
+                when {
+                    selected -> Modifier.background(MaterialTheme.colorScheme.primary, shape)
+                    enabled -> Modifier.glassSurface(shape)
+                    else -> Modifier.glassSurface(shape, tintAlpha = 0.05f, borderAlpha = 0.08f)
+                }
+            )
             .clickable(enabled = enabled, onClick = onClick)
             .padding(vertical = 12.dp),
         contentAlignment = Alignment.Center
@@ -662,7 +670,7 @@ private fun HoleGraphic(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f)
-                .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(24.dp))
+                .glassSurface(RoundedCornerShape(24.dp))
         ) {
             if (hasPoints) {
                 HoleMapView(

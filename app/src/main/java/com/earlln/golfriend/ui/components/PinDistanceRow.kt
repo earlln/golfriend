@@ -19,6 +19,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.earlln.golfriend.R
+import com.earlln.golfriend.ui.theme.readoutSurface
 import kotlin.math.roundToInt
 
 /** Wide, label-left / number-right row — used to stack the three pins in a narrow (portrait) layout. */
@@ -33,7 +34,7 @@ fun PinDistanceRow(
         modifier = modifier
             .fillMaxWidth()
             .fillMaxHeight()
-            .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(20.dp))
+            .readoutSurface(RoundedCornerShape(20.dp))
             .padding(horizontal = 20.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
