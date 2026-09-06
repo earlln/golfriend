@@ -18,9 +18,6 @@ interface CourseDao {
     @Insert
     suspend fun insertCourse(course: CourseEntity): Long
 
-    @Update
-    suspend fun updateCourse(course: CourseEntity)
-
     @Delete
     suspend fun deleteCourse(course: CourseEntity)
 
@@ -29,15 +26,6 @@ interface CourseDao {
 
     @Update
     suspend fun updateHole(hole: HoleEntity)
-
-    @Delete
-    suspend fun deleteHole(hole: HoleEntity)
-
-    @Query("SELECT * FROM holes WHERE id = :holeId LIMIT 1")
-    suspend fun getHole(holeId: Long): HoleEntity?
-
-    @Query("SELECT MAX(holeNumber) FROM holes WHERE courseId = :courseId")
-    suspend fun getMaxHoleNumber(courseId: Long): Int?
 
     @Query("SELECT id FROM courses WHERE name = :name LIMIT 1")
     suspend fun findCourseIdByName(name: String): Long?

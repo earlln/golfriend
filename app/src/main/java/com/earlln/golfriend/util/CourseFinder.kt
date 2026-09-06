@@ -12,6 +12,10 @@ object CourseFinder {
             .minByOrNull { course -> minDistanceToCourse(course, lat, lng) }
     }
 
+    /** Distance to the nearest recorded pin of [course], or [Double.MAX_VALUE] when it has none. */
+    fun distanceMetersTo(course: CourseWithHoles, lat: Double, lng: Double): Double =
+        minDistanceToCourse(course, lat, lng)
+
     private fun minDistanceToCourse(course: CourseWithHoles, lat: Double, lng: Double): Double {
         return course.holes
             .flatMap { hole -> recordedPins(hole) }

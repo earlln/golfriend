@@ -3,6 +3,7 @@ package com.earlln.golfriend.util
 import kotlin.math.asin
 import kotlin.math.atan2
 import kotlin.math.cos
+import kotlin.math.hypot
 import kotlin.math.sin
 
 /**
@@ -51,6 +52,23 @@ object GeoMath {
         val lng = origin.lng +
             Math.toDegrees(eastMeters / (EARTH_RADIUS_METERS * cos(Math.toRadians(origin.lat))))
         return LatLng(lat, normalizeLongitude(lng))
+    }
+
+    /**
+     * Shortest distance from [point] to the segment [a]–[b]. Worked in the local
+     * frame centred on [point], so the point itself is the origin and the whole
+     * thing is one clamped projection.
+     */
+    fun distanceToSegmentMeters(point: LatLng, a: LatLng, b: LatLng): Double {
+        val pa = toLocalMeters(point, a)
+        val pb = toLocalMeters(point, b)
+        val abEast = pb.east - pa.east
+        val abNorth = pb.north - pa.north
+        val lengthSquared = abEast * abEast + abNorth * abNorth
+        if (lengthSquared < 1e-6) return hypot(pa.east, pa.north)
+
+        val t = (-(pa.east * abEast + pa.north * abNorth) / lengthSquared).coerceIn(0.0, 1.0)
+        return hypot(pa.east + t * abEast, pa.north + t * abNorth)
     }
 
     fun normalizeDegrees(degrees: Double): Double {

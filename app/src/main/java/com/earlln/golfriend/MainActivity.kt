@@ -4,8 +4,14 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
@@ -45,26 +51,35 @@ private fun GolFriendApp() {
     // are then measured from.
     val roundViewModel: RoundViewModel = viewModel(factory = factory)
 
-    NavHost(navController = navController, startDestination = ROUTE_ROUND) {
-        composable(ROUTE_ROUND) {
-            RoundScreen(
-                viewModel = roundViewModel,
-                onManageCourses = { navController.navigate(ROUTE_MANAGE_COURSES) },
-                onAimBall = { navController.navigate(ROUTE_AIM) }
-            )
-        }
-        composable(ROUTE_AIM) {
-            AimScreen(
-                viewModel = roundViewModel,
-                onDone = { navController.popBackStack() }
-            )
-        }
-        composable(ROUTE_MANAGE_COURSES) {
-            val viewModel: CourseEditViewModel = viewModel(factory = factory)
-            CourseEditScreen(
-                viewModel = viewModel,
-                onBack = { navController.popBackStack() }
-            )
+    // Drawn edge to edge, so every screen is inset out from under the status
+    // bar and the navigation bar — without this the bottom buttons sit behind
+    // the system gesture bar and cannot be tapped.
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .windowInsetsPadding(WindowInsets.safeDrawing)
+    ) {
+        NavHost(navController = navController, startDestination = ROUTE_ROUND) {
+            composable(ROUTE_ROUND) {
+                RoundScreen(
+                    viewModel = roundViewModel,
+                    onManageCourses = { navController.navigate(ROUTE_MANAGE_COURSES) },
+                    onAimBall = { navController.navigate(ROUTE_AIM) }
+                )
+            }
+            composable(ROUTE_AIM) {
+                AimScreen(
+                    viewModel = roundViewModel,
+                    onDone = { navController.popBackStack() }
+                )
+            }
+            composable(ROUTE_MANAGE_COURSES) {
+                val viewModel: CourseEditViewModel = viewModel(factory = factory)
+                CourseEditScreen(
+                    viewModel = viewModel,
+                    onBack = { navController.popBackStack() }
+                )
+            }
         }
     }
 }

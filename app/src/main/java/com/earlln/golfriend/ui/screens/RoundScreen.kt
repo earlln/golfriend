@@ -16,6 +16,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -46,11 +48,11 @@ import com.earlln.golfriend.R
 import com.earlln.golfriend.data.CourseWithHoles
 import com.earlln.golfriend.ui.components.GreenProfileGraphic
 import com.earlln.golfriend.ui.components.HoleMapView
-import com.earlln.golfriend.ui.components.HoleSelector
 import com.earlln.golfriend.ui.components.HoleSelectorRow
 import com.earlln.golfriend.ui.components.PinDistanceCard
 import com.earlln.golfriend.ui.components.PinDistanceRow
 import com.earlln.golfriend.util.LatLng
+import com.earlln.golfriend.util.NearbyHole
 import com.earlln.golfriend.viewmodel.BallSource
 import com.earlln.golfriend.viewmodel.ReferenceMode
 import com.earlln.golfriend.viewmodel.RoundUiState
@@ -61,10 +63,12 @@ import kotlin.math.roundToInt
 private class RoundActions(
     val onCourseSelected: (Long?) -> Unit,
     val onHoleSelected: (Long) -> Unit,
+    val onResumeAutoHole: () -> Unit,
     val onReferenceSelected: (ReferenceMode) -> Unit,
     val onPickBallOnMap: (LatLng) -> Unit,
     val onClearBall: () -> Unit,
     val onAimBall: () -> Unit,
+    val onRetryImport: () -> Unit,
     val onOpenSettings: () -> Unit,
     val onManageCourses: () -> Unit
 )
@@ -100,13 +104,21 @@ fun RoundScreen(
         viewModel.setLocationPermissionGranted(hasPermission)
     }
 
+    // Nothing imported covers where we are, so go and fetch it — no hole data is
+    // typed in by hand any more.
+    LaunchedEffect(uiState.needsCourseImport) {
+        if (uiState.needsCourseImport) viewModel.importCourseForCurrentPosition()
+    }
+
     val actions = RoundActions(
         onCourseSelected = viewModel::selectCourse,
         onHoleSelected = viewModel::selectHole,
+        onResumeAutoHole = viewModel::resumeAutoHole,
         onReferenceSelected = viewModel::setReferenceMode,
         onPickBallOnMap = viewModel::setBallFromMap,
         onClearBall = viewModel::clearBall,
         onAimBall = onAimBall,
+        onRetryImport = { viewModel.importCourseForCurrentPosition(force = true) },
         onOpenSettings = { showSettings = true },
         onManageCourses = onManageCourses
     )
@@ -128,7 +140,11 @@ fun RoundScreen(
                     onRequestClick = { permissionLauncher.launch(Manifest.permission.ACCESS_FINE_LOCATION) },
                     onUseTestMode = { viewModel.setTestModeEnabled(true) }
                 )
-                !uiState.hasAnyCourses -> EmptyCoursesContent(onManageCourses = onManageCourses)
+                !uiState.hasAnyCourses -> NoCourseDataContent(
+                    uiState = uiState,
+                    onRetryImport = actions.onRetryImport,
+                    onManageCourses = onManageCourses
+                )
                 else -> RoundContent(uiState = uiState, actions = actions)
             }
         }
@@ -152,7 +168,7 @@ private fun AppTitleBar(modifier: Modifier = Modifier) {
         text = stringResource(R.string.app_title_format, BuildConfig.VERSION_NAME),
         style = MaterialTheme.typography.labelLarge,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = modifier.padding(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 2.dp)
+        modifier = modifier.padding(start = 20.dp, end = 20.dp, top = 6.dp, bottom = 2.dp)
     )
 }
 
@@ -172,29 +188,31 @@ private fun LandscapeRoundContent(uiState: RoundUiState, actions: RoundActions) 
     Row(
         modifier = Modifier
             .fillMaxSize()
-            .padding(20.dp),
+            .padding(horizontal = 20.dp, vertical = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(20.dp)
     ) {
         Column(
             modifier = Modifier
                 .fillMaxHeight()
-                .weight(0.30f)
+                .weight(0.32f)
         ) {
-            CourseHeader(uiState = uiState, onCourseSelected = actions.onCourseSelected)
+            CourseHeader(uiState = uiState, actions = actions)
 
-            HoleSelector(
-                holes = uiState.selectedCourse?.sortedHoles.orEmpty(),
-                selectedHoleId = uiState.selectedHole?.id,
-                onHoleSelected = actions.onHoleSelected,
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(top = 12.dp)
-            )
+            if (uiState.testModeEnabled) {
+                HoleSelectorRow(
+                    holes = uiState.selectedCourse?.sortedHoles.orEmpty(),
+                    selectedHoleId = uiState.selectedHole?.id,
+                    onHoleSelected = actions.onHoleSelected,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 12.dp)
+                )
+            }
+
+            Box(modifier = Modifier.weight(1f))
 
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 12.dp),
+                modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 OutlinedButton(onClick = actions.onOpenSettings, modifier = Modifier.weight(1f)) {
@@ -209,7 +227,7 @@ private fun LandscapeRoundContent(uiState: RoundUiState, actions: RoundActions) 
         Column(
             modifier = Modifier
                 .fillMaxHeight()
-                .weight(0.70f),
+                .weight(0.68f),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             ReferenceBar(uiState = uiState, actions = actions)
@@ -256,20 +274,22 @@ private fun PortraitRoundContent(uiState: RoundUiState, actions: RoundActions) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(16.dp)
+            .padding(horizontal = 16.dp, vertical = 8.dp)
     ) {
-        CourseHeader(uiState = uiState, onCourseSelected = actions.onCourseSelected)
+        CourseHeader(uiState = uiState, actions = actions)
 
-        HoleSelectorRow(
-            holes = uiState.selectedCourse?.sortedHoles.orEmpty(),
-            selectedHoleId = uiState.selectedHole?.id,
-            onHoleSelected = actions.onHoleSelected,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 12.dp)
-        )
+        if (uiState.testModeEnabled) {
+            HoleSelectorRow(
+                holes = uiState.selectedCourse?.sortedHoles.orEmpty(),
+                selectedHoleId = uiState.selectedHole?.id,
+                onHoleSelected = actions.onHoleSelected,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 10.dp)
+            )
+        }
 
-        Box(modifier = Modifier.padding(top = 12.dp)) {
+        Box(modifier = Modifier.padding(top = 10.dp)) {
             ReferenceBar(uiState = uiState, actions = actions)
         }
 
@@ -278,15 +298,15 @@ private fun PortraitRoundContent(uiState: RoundUiState, actions: RoundActions) {
             onPickBall = actions.onPickBallOnMap,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(160.dp)
-                .padding(top = 12.dp)
+                .height(150.dp)
+                .padding(top = 10.dp)
         )
 
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f)
-                .padding(top = 12.dp),
+                .padding(top = 10.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             PinDistanceRow(
@@ -312,7 +332,7 @@ private fun PortraitRoundContent(uiState: RoundUiState, actions: RoundActions) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(top = 12.dp),
+                .padding(top = 10.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             OutlinedButton(onClick = actions.onOpenSettings, modifier = Modifier.weight(1f)) {
@@ -325,25 +345,20 @@ private fun PortraitRoundContent(uiState: RoundUiState, actions: RoundActions) {
     }
 }
 
-/** Course name plus the picker that overrides "nearest to me". */
+/**
+ * Course, hole, par and length — all read from where you are standing. The course
+ * can only be picked by hand in test mode; on the course it is whichever one you
+ * are at.
+ */
 @Composable
 private fun CourseHeader(
     uiState: RoundUiState,
-    onCourseSelected: (Long?) -> Unit,
+    actions: RoundActions,
     modifier: Modifier = Modifier
 ) {
     var expanded by remember { mutableStateOf(false) }
 
-    Column(modifier = modifier) {
-        Text(
-            text = if (uiState.isCourseManuallySelected) {
-                stringResource(R.string.course_label)
-            } else {
-                stringResource(R.string.nearest_course_label)
-            },
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
+    Column(modifier = modifier.fillMaxWidth()) {
         Box {
             Text(
                 text = uiState.selectedCourse?.course?.name ?: stringResource(R.string.no_course_found),
@@ -351,40 +366,171 @@ private fun CourseHeader(
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onBackground,
                 modifier = Modifier
-                    .clickable { expanded = true }
-                    .padding(vertical = 4.dp)
+                    .clickable(enabled = uiState.testModeEnabled) { expanded = true }
+                    .padding(vertical = 2.dp)
             )
-            DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.course_auto)) },
-                    onClick = {
-                        onCourseSelected(null)
-                        expanded = false
-                    }
-                )
-                uiState.courses.forEach { course: CourseWithHoles ->
+            if (uiState.testModeEnabled) {
+                DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
                     DropdownMenuItem(
-                        text = { Text(course.course.name) },
+                        text = { Text(stringResource(R.string.course_auto)) },
                         onClick = {
-                            onCourseSelected(course.course.id)
+                            actions.onCourseSelected(null)
                             expanded = false
                         }
                     )
+                    uiState.courses.forEach { course: CourseWithHoles ->
+                        DropdownMenuItem(
+                            text = { Text(course.course.name) },
+                            onClick = {
+                                actions.onCourseSelected(course.course.id)
+                                expanded = false
+                            }
+                        )
+                    }
                 }
             }
         }
-        if (uiState.testModeEnabled) {
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
             Text(
-                text = stringResource(R.string.test_mode_badge),
-                style = MaterialTheme.typography.labelLarge,
+                text = uiState.selectedHole
+                    ?.let { stringResource(R.string.hole_label_format, it.holeNumber) }
+                    ?: stringResource(R.string.hole_none),
+                style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.Black,
+                color = MaterialTheme.colorScheme.onBackground
+            )
+            Text(
+                text = holeFactsText(uiState),
+                style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.primary
             )
-        } else if (!uiState.isGpsReady) {
+        }
+
+        // Holes run alongside each other, so where more than one is in range the
+        // choice is shown rather than guessed at.
+        if (!uiState.testModeEnabled && uiState.nearbyHoles.size >= 2) {
+            NearbyHoleChips(
+                nearbyHoles = uiState.nearbyHoles,
+                selectedHoleId = uiState.selectedHole?.id,
+                onHoleSelected = actions.onHoleSelected,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 6.dp)
+            )
+        }
+
+        Row(
+            modifier = Modifier.padding(top = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
             Text(
-                text = stringResource(R.string.searching_location),
+                text = statusText(uiState),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
+            if (!uiState.isHoleAuto) {
+                Text(
+                    text = stringResource(R.string.hole_auto_resume),
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier
+                        .clickable(onClick = actions.onResumeAutoHole)
+                        .padding(horizontal = 4.dp)
+                )
+            }
+            if (uiState.importState.isError) {
+                Text(
+                    text = stringResource(R.string.import_retry),
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier
+                        .clickable(onClick = actions.onRetryImport)
+                        .padding(horizontal = 4.dp)
+                )
+            }
+        }
+    }
+}
+
+/** Par and played length of the hole you are on. */
+@Composable
+private fun holeFactsText(uiState: RoundUiState): String {
+    val par = uiState.holePar?.let { stringResource(R.string.par_format, it) }
+    val length = uiState.holeLengthMeters?.let {
+        stringResource(R.string.hole_length_format, it.roundToInt())
+    }
+    return listOfNotNull(par, length).joinToString(" · ")
+}
+
+/** One line saying where the numbers are coming from right now. */
+@Composable
+private fun statusText(uiState: RoundUiState): String {
+    val total = uiState.courseTotalPar?.let { par ->
+        uiState.courseTotalLengthMeters?.let { length ->
+            stringResource(R.string.course_total_format, par, length.roundToInt())
+        }
+    }
+    val importMessage = uiState.importState.message
+    return when {
+        uiState.testModeEnabled -> stringResource(R.string.test_mode_badge)
+        uiState.importState.isLoading -> stringResource(R.string.importing_course)
+        importMessage != null -> importMessage
+        !uiState.isGpsReady -> stringResource(R.string.searching_location)
+        !uiState.isOnCourse -> stringResource(R.string.off_course_hint)
+        !uiState.isHoleAuto -> total ?: ""
+        else -> total ?: stringResource(R.string.hole_auto_badge)
+    }
+}
+
+/** Every hole within range, nearest first, so an ambiguous position is a choice and not a guess. */
+@Composable
+private fun NearbyHoleChips(
+    nearbyHoles: List<NearbyHole>,
+    selectedHoleId: Long?,
+    onHoleSelected: (Long) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    LazyRow(
+        modifier = modifier,
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        items(nearbyHoles, key = { it.hole.id }) { candidate ->
+            val selected = candidate.hole.id == selectedHoleId
+            Column(
+                modifier = Modifier
+                    .background(
+                        if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface,
+                        RoundedCornerShape(12.dp)
+                    )
+                    .clickable { onHoleSelected(candidate.hole.id) }
+                    .padding(horizontal = 12.dp, vertical = 6.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text(
+                    text = listOfNotNull(
+                        stringResource(R.string.hole_label_format, candidate.hole.holeNumber),
+                        candidate.hole.par?.let { stringResource(R.string.par_format, it) }
+                    ).joinToString(" · "),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
+                )
+                Text(
+                    text = "${candidate.distanceMeters.roundToInt()}m",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
         }
     }
 }
@@ -484,7 +630,7 @@ private fun ReferenceChip(
         modifier = modifier
             .background(background, RoundedCornerShape(14.dp))
             .clickable(enabled = enabled, onClick = onClick)
-            .padding(vertical = 14.dp),
+            .padding(vertical = 12.dp),
         contentAlignment = Alignment.Center
     ) {
         Text(
@@ -651,8 +797,15 @@ private fun PermissionRequestContent(
     }
 }
 
+/** Nothing has been imported yet: say what is happening rather than asking for data entry. */
 @Composable
-private fun EmptyCoursesContent(onManageCourses: () -> Unit) {
+private fun NoCourseDataContent(
+    uiState: RoundUiState,
+    onRetryImport: () -> Unit,
+    onManageCourses: () -> Unit
+) {
+    val importMessage = uiState.importState.message
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -661,18 +814,30 @@ private fun EmptyCoursesContent(onManageCourses: () -> Unit) {
         verticalArrangement = Arrangement.Center
     ) {
         Text(
-            text = stringResource(R.string.courses_empty_hint),
-            style = MaterialTheme.typography.headlineMedium,
+            text = when {
+                uiState.importState.isLoading -> stringResource(R.string.importing_course)
+                importMessage != null -> importMessage
+                !uiState.isGpsReady -> stringResource(R.string.searching_location)
+                else -> stringResource(R.string.courses_empty_hint)
+            },
+            style = MaterialTheme.typography.headlineSmall,
             color = MaterialTheme.colorScheme.onBackground
         )
         Button(
-            onClick = onManageCourses,
+            onClick = onRetryImport,
+            enabled = !uiState.importState.isLoading && uiState.isGpsReady,
             modifier = Modifier.padding(top = 24.dp)
         ) {
             Text(
-                text = stringResource(R.string.add_course),
+                text = stringResource(R.string.import_nearby_button),
                 style = MaterialTheme.typography.titleLarge
             )
+        }
+        OutlinedButton(
+            onClick = onManageCourses,
+            modifier = Modifier.padding(top = 12.dp)
+        ) {
+            Text(stringResource(R.string.manage_courses))
         }
     }
 }

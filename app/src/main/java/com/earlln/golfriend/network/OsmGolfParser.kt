@@ -4,7 +4,7 @@ import com.earlln.golfriend.util.LatLng
 import org.json.JSONObject
 
 data class OsmGreen(val holeNumber: Int?, val polygon: List<LatLng>)
-data class OsmHoleLine(val holeNumber: Int?, val points: List<LatLng>)
+data class OsmHoleLine(val holeNumber: Int?, val par: Int?, val points: List<LatLng>)
 
 data class OsmGolfCourseData(
     val name: String?,
@@ -44,7 +44,11 @@ object OsmGolfParser {
 
             when (tags.optString("golf")) {
                 "green" -> greens += OsmGreen(holeNumber, points)
-                "hole" -> holeLines += OsmHoleLine(holeNumber, points)
+                "hole" -> holeLines += OsmHoleLine(
+                    holeNumber = holeNumber,
+                    par = tags.optString("par", "").trim().toIntOrNull(),
+                    points = points
+                )
             }
         }
 

@@ -5,8 +5,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.earlln.golfriend.data.CourseRepository
 import com.earlln.golfriend.data.CourseWithHoles
-import com.earlln.golfriend.data.HoleEntity
-import com.earlln.golfriend.data.PinType
 import com.earlln.golfriend.location.LocationTracker
 import com.earlln.golfriend.network.OsmCourseBuilder
 import com.earlln.golfriend.network.OsmGolfParser
@@ -34,6 +32,11 @@ data class ImportState(
     val isError: Boolean = false
 )
 
+/**
+ * The course library: what has been pulled from OpenStreetMap, and the button to
+ * pull more. Hole facts are never typed in — they come from the import and from
+ * where you are standing.
+ */
 class CourseEditViewModel(
     private val repository: CourseRepository,
     private val locationTracker: LocationTracker
@@ -58,37 +61,11 @@ class CourseEditViewModel(
         }
     }
 
-    fun addCourse(name: String, onCreated: (Long) -> Unit = {}) {
-        if (name.isBlank()) return
-        viewModelScope.launch {
-            val courseId = repository.addCourse(name.trim())
-            onCreated(courseId)
-        }
-    }
-
     fun deleteCourse(course: CourseWithHoles) {
         viewModelScope.launch { repository.deleteCourse(course.course) }
     }
 
-    fun addHole(courseId: Long) {
-        viewModelScope.launch {
-            val nextNumber = repository.nextHoleNumber(courseId)
-            repository.addHole(courseId, nextNumber)
-        }
-    }
-
-    fun deleteHole(hole: HoleEntity) {
-        viewModelScope.launch { repository.deleteHole(hole) }
-    }
-
-    fun recordPin(holeId: Long, pinType: PinType) {
-        val location = lastLocation.value ?: return
-        viewModelScope.launch {
-            repository.recordPin(holeId, pinType, location.latitude, location.longitude)
-        }
-    }
-
-    /** Looks up nearby golf courses on OpenStreetMap and imports any green/hole data found. */
+    /** Looks up nearby golf courses on OpenStreetMap and imports the holes found. */
     fun importNearbyFromOpenStreetMap() {
         val location = lastLocation.value
         if (location == null) {
@@ -105,7 +82,7 @@ class CourseEditViewModel(
 
                 if (holes.isEmpty()) {
                     _importState.value = ImportState(
-                        message = "주변에서 OpenStreetMap 골프장 데이터를 찾지 못했습니다. 직접 기록해 주세요.",
+                        message = "주변에서 OpenStreetMap 골프장 데이터를 찾지 못했습니다",
                         isError = true
                     )
                     return@launch
