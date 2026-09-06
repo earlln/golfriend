@@ -70,6 +70,7 @@ private class RoundActions(
     val onClearBall: () -> Unit,
     val onAimBall: () -> Unit,
     val onRetryImport: () -> Unit,
+    val onRecordPins: () -> Unit,
     val onOpenSettings: () -> Unit,
     val onManageCourses: () -> Unit
 )
@@ -79,6 +80,7 @@ fun RoundScreen(
     viewModel: RoundViewModel,
     onManageCourses: () -> Unit,
     onAimBall: () -> Unit,
+    onRecordPins: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -120,6 +122,7 @@ fun RoundScreen(
         onClearBall = viewModel::clearBall,
         onAimBall = onAimBall,
         onRetryImport = { viewModel.importCourseForCurrentPosition(force = true) },
+        onRecordPins = onRecordPins,
         onOpenSettings = { showSettings = true },
         onManageCourses = onManageCourses
     )
@@ -209,17 +212,7 @@ private fun LandscapeRoundContent(uiState: RoundUiState, actions: RoundActions) 
 
             Box(modifier = Modifier.weight(1f))
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                OutlinedButton(onClick = actions.onOpenSettings, modifier = Modifier.weight(1f)) {
-                    Text(stringResource(R.string.settings_button))
-                }
-                OutlinedButton(onClick = actions.onManageCourses, modifier = Modifier.weight(1f)) {
-                    Text(stringResource(R.string.manage_courses))
-                }
-            }
+            BottomActions(actions = actions, modifier = Modifier.fillMaxWidth())
         }
 
         Column(
@@ -327,18 +320,30 @@ private fun PortraitRoundContent(uiState: RoundUiState, actions: RoundActions) {
             )
         }
 
-        Row(
+        BottomActions(
+            actions = actions,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(top = 10.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            OutlinedButton(onClick = actions.onOpenSettings, modifier = Modifier.weight(1f)) {
-                Text(stringResource(R.string.settings_button))
-            }
-            OutlinedButton(onClick = actions.onManageCourses, modifier = Modifier.weight(1f)) {
-                Text(stringResource(R.string.manage_courses))
-            }
+                .padding(top = 10.dp)
+        )
+    }
+}
+
+/** Pin recording, settings and the course library — short labels so three fit a phone. */
+@Composable
+private fun BottomActions(actions: RoundActions, modifier: Modifier = Modifier) {
+    Row(
+        modifier = modifier,
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        OutlinedButton(onClick = actions.onRecordPins, modifier = Modifier.weight(1f)) {
+            Text(stringResource(R.string.nav_record_pins))
+        }
+        OutlinedButton(onClick = actions.onOpenSettings, modifier = Modifier.weight(1f)) {
+            Text(stringResource(R.string.nav_settings))
+        }
+        OutlinedButton(onClick = actions.onManageCourses, modifier = Modifier.weight(1f)) {
+            Text(stringResource(R.string.nav_courses))
         }
     }
 }

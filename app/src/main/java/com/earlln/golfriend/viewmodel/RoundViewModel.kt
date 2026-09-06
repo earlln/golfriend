@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import com.earlln.golfriend.data.CourseRepository
 import com.earlln.golfriend.data.CourseWithHoles
 import com.earlln.golfriend.data.HoleEntity
+import com.earlln.golfriend.data.PinType
 import com.earlln.golfriend.location.LocationTracker
 import com.earlln.golfriend.network.OsmCourseBuilder
 import com.earlln.golfriend.network.OsmGolfParser
@@ -138,6 +139,20 @@ class RoundViewModel(
     }
 
     /**
+     * Saves one pin of the current hole at the coordinate I am standing on —
+     * the fallback for a course OpenStreetMap maps only as an outline. Only
+     * ever the real GPS fix: a simulated position would record fiction.
+     */
+    fun recordPin(pinType: PinType) {
+        val state = uiState.value
+        val hole = state.selectedHole ?: return
+        val position = state.gpsPosition?.takeUnless { state.testModeEnabled } ?: return
+        viewModelScope.launch {
+            repository.recordPin(hole.id, pinType, position.lat, position.lng)
+        }
+    }
+
+    /**
      * Pull course data for where I am standing from OpenStreetMap. Called by the
      * screen when no imported course covers this position; repeat attempts at the
      * same spot are dropped so a course OSM has no data for is not re-fetched forever.
@@ -251,6 +266,7 @@ class RoundViewModel(
             isOnCourse = holesInRange.isNotEmpty() || simulatedPosition != null,
             referenceMode = current.referenceMode,
             myPosition = myPosition,
+            gpsPosition = gpsPosition,
             ballPosition = ball,
             ballSource = current.ballSource,
             ballFromMeMeters = distanceBetween(myPosition, ball),

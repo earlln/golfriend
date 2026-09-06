@@ -3,6 +3,8 @@ package com.earlln.golfriend.data
 import com.earlln.golfriend.util.LatLng
 import kotlinx.coroutines.flow.Flow
 
+enum class PinType { FRONT, CENTER, BACK }
+
 /** One hole as imported from OpenStreetMap. */
 data class ImportedHole(
     val number: Int,
@@ -20,6 +22,36 @@ class CourseRepository(private val dao: CourseDao) {
 
     suspend fun deleteCourse(course: CourseEntity) {
         dao.deleteCourse(course)
+    }
+
+    /**
+     * Saves a pin at the coordinate you are standing on. This is the fallback
+     * for a course OSM knows only as an outline: nothing is typed in, the
+     * position is the input.
+     */
+    suspend fun recordPin(holeId: Long, pinType: PinType, lat: Double, lng: Double) {
+        val hole = dao.getHole(holeId) ?: return
+        val updated = when (pinType) {
+            PinType.FRONT -> hole.copy(frontLat = lat, frontLng = lng)
+            PinType.CENTER -> hole.copy(centerLat = lat, centerLng = lng)
+            PinType.BACK -> hole.copy(backLat = lat, backLng = lng)
+        }
+        dao.updateHole(updated)
+    }
+
+    /**
+     * Creates a course that has no hole data yet, with a full round of empty
+     * holes waiting to be recorded. Holes with no coordinates are ignored
+     * everywhere until a pin lands on them.
+     */
+    suspend fun createCourseWithEmptyHoles(name: String, holeCount: Int = 18): Long {
+        val courseId = dao.findCourseIdByName(name) ?: dao.insertCourse(CourseEntity(name = name))
+        (1..holeCount).forEach { number ->
+            if (dao.getHoleByCourseAndNumber(courseId, number) == null) {
+                dao.insertHole(HoleEntity(courseId = courseId, holeNumber = number))
+            }
+        }
+        return courseId
     }
 
     /**

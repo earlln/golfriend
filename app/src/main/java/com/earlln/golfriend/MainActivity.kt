@@ -21,6 +21,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.earlln.golfriend.ui.screens.AimScreen
 import com.earlln.golfriend.ui.screens.CourseEditScreen
+import com.earlln.golfriend.ui.screens.PinRecordScreen
 import com.earlln.golfriend.ui.screens.RoundScreen
 import com.earlln.golfriend.ui.theme.GolFriendTheme
 import com.earlln.golfriend.ui.theme.appBackground
@@ -30,6 +31,7 @@ import com.earlln.golfriend.viewmodel.RoundViewModel
 
 private const val ROUTE_ROUND = "round"
 private const val ROUTE_AIM = "aim_ball"
+private const val ROUTE_RECORD_PINS = "record_pins"
 private const val ROUTE_MANAGE_COURSES = "manage_courses"
 
 class MainActivity : ComponentActivity() {
@@ -75,7 +77,14 @@ private fun GolFriendApp() {
                 RoundScreen(
                     viewModel = roundViewModel,
                     onManageCourses = { navController.navigate(ROUTE_MANAGE_COURSES) },
-                    onAimBall = { navController.navigate(ROUTE_AIM) }
+                    onAimBall = { navController.navigate(ROUTE_AIM) },
+                    onRecordPins = { navController.navigate(ROUTE_RECORD_PINS) }
+                )
+            }
+            composable(ROUTE_RECORD_PINS) {
+                PinRecordScreen(
+                    viewModel = roundViewModel,
+                    onBack = { navController.popBackStack() }
                 )
             }
             composable(ROUTE_AIM) {

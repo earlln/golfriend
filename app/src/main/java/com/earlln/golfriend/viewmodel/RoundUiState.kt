@@ -40,6 +40,8 @@ data class RoundUiState(
     val isOnCourse: Boolean = false,
     val referenceMode: ReferenceMode = ReferenceMode.MY_POSITION,
     val myPosition: LatLng? = null,
+    /** Real GPS, even when [myPosition] is the simulated one — pins are only ever recorded here. */
+    val gpsPosition: LatLng? = null,
     val ballPosition: LatLng? = null,
     val ballSource: BallSource? = null,
     val ballFromMeMeters: Double? = null,
@@ -74,6 +76,10 @@ data class RoundUiState(
 
     val isMeasuringFromBall: Boolean
         get() = referenceMode == ReferenceMode.BALL && ballPosition != null
+
+    /** A pin can only be saved where you actually are, on a hole that exists. */
+    val canRecordPin: Boolean
+        get() = gpsPosition != null && selectedHole != null && !testModeEnabled
 
     val selectedHolePins: HolePins
         get() = HolePins(

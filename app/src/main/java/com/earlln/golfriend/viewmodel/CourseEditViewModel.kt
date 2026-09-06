@@ -162,20 +162,23 @@ class CourseEditViewModel(
             val parsed = OsmGolfParser.parse(json)
             val holes = OsmCourseBuilder.buildHoles(parsed)
 
+            val courseName = preferredName
+                ?: parsed.name?.takeIf { it.isNotBlank() }
+                ?: "가져온 골프장"
             if (holes.isEmpty()) {
-                // Say what was actually there: "no data" and "data we could not
-                // use" are different problems and only the counts tell them apart.
+                // The outline is mapped but the inside of the course is not.
+                // Still create it, with empty holes ready for pins recorded on
+                // the day — that is the only data source left for a course
+                // OpenStreetMap knows nothing else about.
+                repository.createCourseWithEmptyHoles(courseName)
                 _importState.value = ImportState(
-                    message = "홀 데이터를 쓸 수 없습니다 — OSM에서 찾은 것: " +
-                        "그린 ${parsed.greens.size}개, 홀 라인 ${parsed.holeLines.size}개",
-                    isError = true
+                    message = "\"$courseName\" 코스 경계만 있고 그린·홀이 OSM에 없습니다" +
+                        " (그린 ${parsed.greens.size}개, 홀 라인 ${parsed.holeLines.size}개)." +
+                        " 빈 18홀을 만들었으니 라운드 화면의 핀 기록으로 채우세요"
                 )
                 return
             }
 
-            val courseName = preferredName
-                ?: parsed.name?.takeIf { it.isNotBlank() }
-                ?: "가져온 골프장"
             repository.importCourse(courseName, holes)
             val withPar = holes.count { it.par != null }
             _importState.value = ImportState(

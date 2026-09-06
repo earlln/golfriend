@@ -27,6 +27,9 @@ interface CourseDao {
     @Update
     suspend fun updateHole(hole: HoleEntity)
 
+    @Query("SELECT * FROM holes WHERE id = :holeId LIMIT 1")
+    suspend fun getHole(holeId: Long): HoleEntity?
+
     @Query("SELECT id FROM courses WHERE name = :name LIMIT 1")
     suspend fun findCourseIdByName(name: String): Long?
 
