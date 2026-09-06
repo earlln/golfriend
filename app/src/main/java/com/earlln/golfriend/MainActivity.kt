@@ -1,7 +1,9 @@
 package com.earlln.golfriend
 
+import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Box
@@ -21,6 +23,7 @@ import com.earlln.golfriend.ui.screens.AimScreen
 import com.earlln.golfriend.ui.screens.CourseEditScreen
 import com.earlln.golfriend.ui.screens.RoundScreen
 import com.earlln.golfriend.ui.theme.GolFriendTheme
+import com.earlln.golfriend.ui.theme.appBackground
 import com.earlln.golfriend.viewmodel.CourseEditViewModel
 import com.earlln.golfriend.viewmodel.GolFriendViewModelFactory
 import com.earlln.golfriend.viewmodel.RoundViewModel
@@ -32,7 +35,12 @@ private const val ROUTE_MANAGE_COURSES = "manage_courses"
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        // The app is always dark, whatever the system is set to, so the status
+        // and navigation bar icons are forced light over the gradient.
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT)
+        )
         setContent {
             GolFriendTheme {
                 GolFriendApp()
@@ -57,6 +65,9 @@ private fun GolFriendApp() {
     Box(
         modifier = Modifier
             .fillMaxSize()
+            // Painted before the inset padding so the gradient runs edge to edge,
+            // behind the status and navigation bars as well.
+            .appBackground()
             .windowInsetsPadding(WindowInsets.safeDrawing)
     ) {
         NavHost(navController = navController, startDestination = ROUTE_ROUND) {

@@ -5,8 +5,8 @@ import androidx.compose.ui.graphics.Color
 // Outdoor, high-sunlight-contrast palette (fixed, not system-dependent).
 // The background is a gradient between these three greens rather than one flat
 // fill, and panels sit on it as tinted glass — depth without losing contrast.
-val FairwayNight = Color(0xFF071F12)
-val FairwayLit = Color(0xFF175834)
+val FairwayNight = Color(0xFF04150B)
+val FairwayLit = Color(0xFF1E7044)
 val GlassTint = Color(0xFFBFF0D2)
 
 val FairwayDark = Color(0xFF0E3A22)

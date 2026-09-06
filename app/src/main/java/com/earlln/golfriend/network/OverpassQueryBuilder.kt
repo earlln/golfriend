@@ -1,23 +1,35 @@
 package com.earlln.golfriend.network
 
+import kotlin.math.cos
+
 /** Builds an Overpass QL query for golf features (OSM golf=* tagging scheme) near a point. */
 object OverpassQueryBuilder {
 
     /**
-     * Golf courses whose name contains [name], anywhere. Used to pull a course
-     * you are not standing at — trying the app at home, or loading tomorrow's
-     * course tonight. `out center` gives one coordinate per course, which is
-     * then fed back into [nearbyGolfQuery].
+     * Every golf course in a box around a point, with one coordinate each.
+     *
+     * Names are matched in the app rather than in the query: a name regex over
+     * anything wider than a town is far too slow for Overpass to answer, and
+     * matching locally also copes with a course mapped under a name you would
+     * not have typed. The box is wide enough to cover a country the size of
+     * Korea from anywhere in it.
      */
-    fun courseByNameQuery(name: String, limit: Int = 8): String {
-        val escaped = name.trim().replace("\\", "\\\\").replace("\"", "\\\"")
+    fun coursesInAreaQuery(lat: Double, lng: Double, halfSpanDegrees: Double = 2.5): String {
+        val south = lat - halfSpanDegrees
+        val north = lat + halfSpanDegrees
+        // Longitude degrees are narrower away from the equator; widen to match.
+        val lngSpan = halfSpanDegrees / cos(Math.toRadians(lat)).coerceAtLeast(0.2)
+        val west = lng - lngSpan
+        val east = lng + lngSpan
+        val box = "$south,$west,$north,$east"
+
         return """
-            [out:json][timeout:25];
+            [out:json][timeout:60];
             (
-              way["leisure"="golf_course"]["name"~"$escaped",i];
-              relation["leisure"="golf_course"]["name"~"$escaped",i];
+              way["leisure"="golf_course"]($box);
+              relation["leisure"="golf_course"]($box);
             );
-            out center $limit;
+            out center;
         """.trimIndent()
     }
 

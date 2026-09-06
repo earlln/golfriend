@@ -51,7 +51,6 @@ import com.earlln.golfriend.ui.components.HoleMapView
 import com.earlln.golfriend.ui.components.HoleSelectorRow
 import com.earlln.golfriend.ui.components.PinDistanceCard
 import com.earlln.golfriend.ui.components.PinDistanceRow
-import com.earlln.golfriend.ui.theme.appBackground
 import com.earlln.golfriend.ui.theme.glassSurface
 import com.earlln.golfriend.util.LatLng
 import com.earlln.golfriend.util.NearbyHole
@@ -125,11 +124,7 @@ fun RoundScreen(
         onManageCourses = onManageCourses
     )
 
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .appBackground()
-    ) {
+    Column(modifier = modifier.fillMaxSize()) {
         AppTitleBar()
 
         Box(

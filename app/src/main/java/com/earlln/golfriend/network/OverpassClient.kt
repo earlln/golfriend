@@ -17,7 +17,9 @@ object OverpassClient {
             connection.requestMethod = "POST"
             connection.doOutput = true
             connection.connectTimeout = 15_000
-            connection.readTimeout = 25_000
+            // An area-wide course listing takes noticeably longer than a
+            // fetch around one point, and timing out is worse than waiting.
+            connection.readTimeout = 70_000
             connection.setRequestProperty("Content-Type", "application/x-www-form-urlencoded; charset=UTF-8")
 
             connection.outputStream.use { output ->

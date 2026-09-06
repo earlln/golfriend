@@ -41,11 +41,10 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.earlln.golfriend.R
 import com.earlln.golfriend.data.CourseWithHoles
-import com.earlln.golfriend.network.OsmCourseHit
-import com.earlln.golfriend.ui.theme.appBackground
 import com.earlln.golfriend.ui.theme.glassSurface
 import com.earlln.golfriend.viewmodel.CourseEditViewModel
 import com.earlln.golfriend.viewmodel.ImportState
+import com.earlln.golfriend.viewmodel.NearbyCourse
 import kotlin.math.roundToInt
 
 /**
@@ -81,7 +80,6 @@ fun CourseEditScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .appBackground()
             .padding(20.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -147,7 +145,7 @@ fun CourseEditScreen(
 private fun CourseSearchSection(
     importState: ImportState,
     onSearch: (String) -> Unit,
-    onImportHit: (OsmCourseHit) -> Unit,
+    onImportHit: (NearbyCourse) -> Unit,
     modifier: Modifier = Modifier
 ) {
     var query by remember { mutableStateOf("") }
@@ -174,7 +172,7 @@ private fun CourseSearchSection(
             )
             Button(
                 onClick = { onSearch(query) },
-                enabled = query.isNotBlank() && !importState.isLoading
+                enabled = !importState.isLoading
             ) {
                 Text(stringResource(R.string.course_search_button))
             }
@@ -186,21 +184,27 @@ private fun CourseSearchSection(
             modifier = Modifier.padding(top = 4.dp)
         )
 
-        importState.searchResults.forEach { hit ->
+        importState.searchResults.forEach { course ->
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = 8.dp)
                     .glassSurface(RoundedCornerShape(12.dp))
-                    .clickable { onImportHit(hit) }
+                    .clickable { onImportHit(course) }
                     .padding(horizontal = 16.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = hit.name,
+                    text = course.hit.name,
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.weight(1f)
+                )
+                Text(
+                    text = formatDistance(course.distanceMeters),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(end = 12.dp)
                 )
                 Text(
                     text = stringResource(R.string.import_nearby_button),
@@ -301,4 +305,12 @@ private fun CourseCard(course: CourseWithHoles, onDelete: () -> Unit) {
             )
         }
     }
+}
+
+/** Metres up close, kilometres once a course is a drive away. */
+@Composable
+private fun formatDistance(meters: Double): String = if (meters >= 1_000) {
+    stringResource(R.string.distance_km_format, meters / 1_000.0)
+} else {
+    stringResource(R.string.distance_m_format, meters.roundToInt())
 }

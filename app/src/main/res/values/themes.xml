@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="Theme.GolFriend" parent="android:Theme.Material.Light.NoActionBar">
-        <item name="android:statusBarColor">@color/fairway_green_dark</item>
-        <item name="android:windowBackground">@color/fairway_green_dark</item>
+        <!-- The app paints its own gradient edge to edge; the bars sit over it. -->
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowBackground">@color/fairway_night</item>
     </style>
 </resources>

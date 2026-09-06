@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.earlln.golfriend.data.CourseRepository
 import com.earlln.golfriend.data.CourseWithHoles
 import com.earlln.golfriend.location.LocationTracker
+import com.earlln.golfriend.util.DistanceUtil
 import com.earlln.golfriend.network.OsmCourseBuilder
 import com.earlln.golfriend.network.OsmCourseHit
 import com.earlln.golfriend.network.OsmGolfParser
@@ -31,9 +32,12 @@ data class ImportState(
     val isLoading: Boolean = false,
     val message: String? = null,
     val isError: Boolean = false,
-    /** Courses matched by name, waiting to be picked. */
-    val searchResults: List<OsmCourseHit> = emptyList()
+    /** Courses found in the area, waiting to be picked. */
+    val searchResults: List<NearbyCourse> = emptyList()
 )
+
+/** A course found in the surrounding area and how far away it is. */
+data class NearbyCourse(val hit: OsmCourseHit, val distanceMeters: Double)
 
 /**
  * The course library: what has been pulled from OpenStreetMap, and the button to
@@ -69,21 +73,56 @@ class CourseEditViewModel(
     }
 
     /**
-     * Finds courses by name so one can be loaded without standing on it —
-     * trying the app at home, or pulling tomorrow's course tonight.
+     * Lists the courses around you, filtered by [name] when one is typed, so a
+     * course can be loaded without standing on it — trying the app at home, or
+     * pulling tomorrow's course tonight.
+     *
+     * The whole area comes back in one request and the name is matched here:
+     * asking Overpass to regex names over a region that wide times out, and a
+     * course is often mapped under a name you would not have typed anyway. A
+     * name that matches nothing falls back to the full list rather than a dead end.
      */
     fun searchCoursesByName(name: String) {
-        if (name.isBlank()) return
+        val location = lastLocation.value
+        if (location == null) {
+            _importState.value = ImportState(message = "현재 위치를 확인할 수 없습니다", isError = true)
+            return
+        }
         viewModelScope.launch {
             _importState.value = ImportState(isLoading = true)
             try {
-                val query = OverpassQueryBuilder.courseByNameQuery(name)
+                val query = OverpassQueryBuilder.coursesInAreaQuery(location.latitude, location.longitude)
                 val json = withContext(Dispatchers.IO) { OverpassClient.query(query) }
-                val hits = OsmGolfParser.parseCourseSearch(json)
-                _importState.value = if (hits.isEmpty()) {
-                    ImportState(message = "\"$name\" 이름의 골프장을 찾지 못했습니다", isError = true)
+                val found = OsmGolfParser.parseCourseSearch(json)
+                    .map { hit ->
+                        NearbyCourse(
+                            hit = hit,
+                            distanceMeters = DistanceUtil.distanceMeters(
+                                location.latitude,
+                                location.longitude,
+                                hit.position.lat,
+                                hit.position.lng
+                            )
+                        )
+                    }
+                    .sortedBy { it.distanceMeters }
+
+                if (found.isEmpty()) {
+                    _importState.value = ImportState(
+                        message = "이 지역에 등록된 골프장을 찾지 못했습니다",
+                        isError = true
+                    )
+                    return@launch
+                }
+
+                val matches = found.filter { it.hit.matches(name) }
+                _importState.value = if (matches.isEmpty()) {
+                    ImportState(
+                        message = "\"${name.trim()}\"과(와) 맞는 이름이 없어 가까운 골프장을 모두 보여줍니다",
+                        searchResults = found.take(MAX_RESULTS)
+                    )
                 } else {
-                    ImportState(searchResults = hits)
+                    ImportState(searchResults = matches.take(MAX_RESULTS))
                 }
             } catch (e: Exception) {
                 _importState.value = ImportState(message = "검색에 실패했습니다: ${e.message}", isError = true)
@@ -92,10 +131,14 @@ class CourseEditViewModel(
     }
 
     /** Imports the holes of a course found by [searchCoursesByName]. */
-    fun importSearchResult(hit: OsmCourseHit) {
+    fun importSearchResult(course: NearbyCourse) {
         viewModelScope.launch {
             _importState.value = ImportState(isLoading = true)
-            importAt(hit.position.lat, hit.position.lng, preferredName = hit.name)
+            importAt(
+                lat = course.hit.position.lat,
+                lng = course.hit.position.lng,
+                preferredName = course.hit.name
+            )
         }
     }
 
@@ -138,5 +181,19 @@ class CourseEditViewModel(
                 isError = true
             )
         }
+    }
+
+    /** Spacing and case vary between mappers, so neither decides a match. */
+    private fun OsmCourseHit.matches(query: String): Boolean {
+        val needle = query.normalizedForSearch()
+        if (needle.isEmpty()) return true
+        return searchableNames.any { it.normalizedForSearch().contains(needle) }
+    }
+
+    private fun String.normalizedForSearch(): String =
+        lowercase().filterNot { it.isWhitespace() || it in "·-_()" }
+
+    private companion object {
+        const val MAX_RESULTS = 20
     }
 }
