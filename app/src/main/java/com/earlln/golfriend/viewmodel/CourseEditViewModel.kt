@@ -163,8 +163,11 @@ class CourseEditViewModel(
             val holes = OsmCourseBuilder.buildHoles(parsed)
 
             if (holes.isEmpty()) {
+                // Say what was actually there: "no data" and "data we could not
+                // use" are different problems and only the counts tell them apart.
                 _importState.value = ImportState(
-                    message = "이 골프장의 홀 데이터가 OpenStreetMap에 없습니다",
+                    message = "홀 데이터를 쓸 수 없습니다 — OSM에서 찾은 것: " +
+                        "그린 ${parsed.greens.size}개, 홀 라인 ${parsed.holeLines.size}개",
                     isError = true
                 )
                 return
@@ -174,7 +177,10 @@ class CourseEditViewModel(
                 ?: parsed.name?.takeIf { it.isNotBlank() }
                 ?: "가져온 골프장"
             repository.importCourse(courseName, holes)
-            _importState.value = ImportState(message = "\"$courseName\" ${holes.size}개 홀을 가져왔습니다")
+            val withPar = holes.count { it.par != null }
+            _importState.value = ImportState(
+                message = "\"$courseName\" ${holes.size}개 홀을 가져왔습니다 (파 정보 ${withPar}개)"
+            )
         } catch (e: Exception) {
             _importState.value = ImportState(
                 message = "가져오기에 실패했습니다: ${e.message}",

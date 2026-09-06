@@ -26,6 +26,9 @@ data class OsmGolfCourseData(
 /** Parses an Overpass `out geom;` JSON response using OSM's golf=* tagging scheme. */
 object OsmGolfParser {
 
+    /** Tags a hole number may be carried in; mappers do not all use `ref`. */
+    private val HOLE_NUMBER_TAGS = listOf("ref", "hole", "name")
+
     /** Name tags a course may be mapped under, in the order they are preferred. */
     private val NAME_TAGS = listOf("name", "name:ko", "name:en", "alt_name", "short_name", "official_name")
 
@@ -82,7 +85,8 @@ object OsmGolfParser {
             }
             if (points.isEmpty()) continue
 
-            val holeNumber = tags.optString("ref", "").trim().toIntOrNull()
+            val holeNumber = HOLE_NUMBER_TAGS
+                .firstNotNullOfOrNull { tag -> tags.optString(tag, "").trim().toIntOrNull() }
 
             when (tags.optString("golf")) {
                 "green" -> greens += OsmGreen(holeNumber, points)

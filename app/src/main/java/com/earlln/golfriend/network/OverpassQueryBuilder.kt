@@ -33,7 +33,7 @@ object OverpassQueryBuilder {
         """.trimIndent()
     }
 
-    fun nearbyGolfQuery(lat: Double, lng: Double, radiusMeters: Int = 2000): String {
+    fun nearbyGolfQuery(lat: Double, lng: Double, radiusMeters: Int = 3000): String {
         val around = "around:$radiusMeters,$lat,$lng"
         return """
             [out:json][timeout:25];
