@@ -27,7 +27,14 @@ data class HoleEntity(
     val centerLat: Double? = null,
     val centerLng: Double? = null,
     val backLat: Double? = null,
-    val backLng: Double? = null
+    val backLng: Double? = null,
+    /** Par, when the imported data carries it. */
+    val par: Int? = null,
+    /** Played length of the hole along its centre line, in metres. */
+    val lengthMeters: Double? = null,
+    /** The tee end of the hole's centre line — used to tell which hole you are standing on. */
+    val teeLat: Double? = null,
+    val teeLng: Double? = null
 ) {
     val hasAnyPin: Boolean
         get() = frontLat != null || centerLat != null || backLat != null

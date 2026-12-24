@@ -14,7 +14,7 @@ android {
         minSdk = 26
         targetSdk = 34
         versionCode = 1
-        versionName = "1.0"
+        versionName = "1.0.0"
 
         ksp {
             arg("room.schemaLocation", "$projectDir/schemas")
@@ -42,6 +42,9 @@ android {
 
     buildFeatures {
         compose = true
+        // The on-screen title reads its version from BuildConfig, so the
+        // version lives here only.
+        buildConfig = true
     }
 
     packaging {
@@ -74,4 +77,9 @@ dependencies {
 
     implementation(libs.play.services.location)
     implementation(libs.androidx.datastore.preferences)
+
+    implementation(libs.androidx.camera.core)
+    implementation(libs.androidx.camera.camera2)
+    implementation(libs.androidx.camera.lifecycle)
+    implementation(libs.androidx.camera.view)
 }

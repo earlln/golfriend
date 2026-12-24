@@ -18,6 +18,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.earlln.golfriend.R
+import com.earlln.golfriend.ui.theme.readoutSurface
 import kotlin.math.roundToInt
 
 @Composable
@@ -30,7 +31,7 @@ fun PinDistanceCard(
     Column(
         modifier = modifier
             .fillMaxHeight()
-            .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(20.dp))
+            .readoutSurface(RoundedCornerShape(20.dp))
             .padding(vertical = 16.dp, horizontal = 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {

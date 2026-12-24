@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -20,31 +19,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.earlln.golfriend.data.HoleEntity
+import com.earlln.golfriend.ui.theme.glassSurface
 
-/** Vertical list — used in the wide (landscape) layout's side panel. */
-@Composable
-fun HoleSelector(
-    holes: List<HoleEntity>,
-    selectedHoleId: Long?,
-    onHoleSelected: (Long) -> Unit,
-    modifier: Modifier = Modifier
-) {
-    LazyColumn(
-        modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(10.dp)
-    ) {
-        items(holes, key = { it.id }) { hole ->
-            HoleChip(
-                hole = hole,
-                selected = hole.id == selectedHoleId,
-                onClick = { onHoleSelected(hole.id) },
-                modifier = Modifier.fillMaxWidth()
-            )
-        }
-    }
-}
-
-/** Horizontal scrolling row — used in the narrow (portrait) layout, above the readout. */
+/** Horizontal scrolling row of hole numbers — the test-mode way to jump to a hole. */
 @Composable
 fun HoleSelectorRow(
     holes: List<HoleEntity>,
@@ -76,11 +53,15 @@ private fun HoleChip(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val shape = RoundedCornerShape(14.dp)
     Box(
         modifier = modifier
-            .background(
-                if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface,
-                RoundedCornerShape(14.dp)
+            .then(
+                if (selected) {
+                    Modifier.background(MaterialTheme.colorScheme.primary, shape)
+                } else {
+                    Modifier.glassSurface(shape)
+                }
             )
             .clickable(onClick = onClick)
             .padding(vertical = 16.dp),

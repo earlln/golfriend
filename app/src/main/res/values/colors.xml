@@ -2,4 +2,5 @@
 <resources>
     <color name="fairway_green">#1B5E3A</color>
     <color name="fairway_green_dark">#0E3A22</color>
+    <color name="fairway_night">#04150B</color>
 </resources>
